@@ -268,8 +268,15 @@ function injectStyles() {
       padding: 0 10px; border: 2px solid #8a8f98;
       border-radius: 4px; background: transparent; color: inherit;
       font-weight: 700; font-size: 12px; cursor: pointer; }
-    #${FILTER_ID} .sca-method[aria-pressed=true] { background: #3b4151;
-      border-color: #3b4151; color: #fff; }
+    #${FILTER_ID} .sca-method { border-color: var(--sca-c); color: var(--sca-c); }
+    #${FILTER_ID} .sca-method:hover { background: color-mix(in srgb, var(--sca-c) 15%, transparent); }
+    #${FILTER_ID} .sca-method[aria-pressed=true] { background: var(--sca-c);
+      border-color: var(--sca-c); color: #fff; }
+    #${FILTER_ID} .sca-method[data-method=GET] { --sca-c: #61affe; }
+    #${FILTER_ID} .sca-method[data-method=POST] { --sca-c: #49cc90; }
+    #${FILTER_ID} .sca-method[data-method=PUT] { --sca-c: #fca130; }
+    #${FILTER_ID} .sca-method[data-method=PATCH] { --sca-c: #50e3c2; }
+    #${FILTER_ID} .sca-method[data-method=DELETE] { --sca-c: #f93e3e; }
     .sca-copy { margin: 0 0 0 8px !important; padding: 2px 8px; border: 1px solid #3b4151;
       border-radius: 3px; background: #fff; color: #3b4151; font-size: 11px;
       font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -451,6 +458,7 @@ function createFilterBar() {
     chip.type = "button";
     chip.className = "sca-method";
     chip.textContent = m;
+    chip.dataset.method = m;
     chip.setAttribute("aria-pressed", "false");
     chip.addEventListener("click", () => {
       const on = !filter.methods.has(m);
