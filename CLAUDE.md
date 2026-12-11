@@ -1,4 +1,6 @@
-# SwaggerCollapseAll
+# Specwise
+
+(Formerly "SwaggerCollapseAll"; the folder name is unchanged. The localStorage keys keep the old `swaggerCollapseAll:` prefix on purpose so users' saved state survives the rename. Don't put the word "Swagger" in the product name: it is SmartBear's trademark; use "Swagger UI / OpenAPI" only descriptively.)
 
 Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to Swagger UI pages, which collapses or expands all operations and the Models section in one click.
 

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "SwaggerCollapseAll",
-  "version": "1.5.0",
-  "description": "Adds a button to Swagger UI that collapses or expands all operations and models at once.",
+  "name": "Specwise",
+  "version": "1.6.0",
+  "description": "Makes Swagger UI / OpenAPI docs easier to work with: collapse all, search and filter, copy curl, remember auth, dark theme, JSON fixer.",
   "permissions": [
     "storage",
     "scripting",
@@ -16,7 +16,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "SwaggerCollapseAll settings",
+    "default_title": "Specwise settings",
     "default_popup": "popup.html"
   },
   "options_ui": {

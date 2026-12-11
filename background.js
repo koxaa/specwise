@@ -50,7 +50,7 @@ async function syncScripts() {
 }
 
 const safeSync = () =>
-  syncScripts().catch((e) => console.error("SwaggerCollapseAll sync failed", e));
+  syncScripts().catch((e) => console.error("Specwise sync failed", e));
 
 chrome.runtime.onInstalled.addListener(safeSync);
 chrome.runtime.onStartup.addListener(safeSync);

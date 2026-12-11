@@ -89,7 +89,7 @@ function mountButton(btn) {
   const body = document.querySelector("div > .information-container");
   if (body === null) {
     console.error(
-      "SwaggerCollapseAll: 'div > .information-container' does not exist"
+      "Specwise: 'div > .information-container' does not exist"
     );
     return false;
   }

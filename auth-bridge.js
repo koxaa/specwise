@@ -35,7 +35,7 @@
       try {
         applyAuth(d.authorized);
       } catch (err) {
-        console.error("SwaggerCollapseAll: could not restore auth", err);
+        console.error("Specwise: could not restore auth", err);
       }
       post({ type: "authApplied", id: d.id });
     }
