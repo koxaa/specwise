@@ -259,6 +259,10 @@ function injectStyles() {
       font-weight: 700; font-size: 12px; cursor: pointer; }
     #${FILTER_ID} .sca-method[aria-pressed=true] { background: #3b4151;
       border-color: #3b4151; color: #fff; }
+    .sca-copy { margin: 0 0 0 6px; padding: 2px 8px; border: 1px solid #3b4151;
+      border-radius: 3px; background: #fff; color: #3b4151; font-size: 11px;
+      font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .sca-copy:hover { background: #3b4151; color: #fff; }
     #${FILTER_ID} .sca-count { font-size: 13px; opacity: 0.7; }
   `;
   document.head.appendChild(style);
@@ -445,6 +449,139 @@ function mountFilterBar(bar) {
   return true;
 }
 
+// ---- Copy URL / curl ------------------------------------------------------
+// A "URL" and a "curl" button are added to every operation summary. Operations
+// render lazily, so a MutationObserver keeps injecting into new ones. Path and
+// query values the user already typed into an expanded operation are used.
+
+const COPY_MARK = "data-sca-copy";
+const BODY_METHODS = ["POST", "PUT", "PATCH", "DELETE"];
+
+function getBaseUrl() {
+  const server = document.querySelector(".servers select")?.value;
+  try {
+    return new URL(server || "/", location.origin).href.replace(/\/+$/, "");
+  } catch {
+    return location.origin;
+  }
+}
+
+function buildRequest(block) {
+  const method = (
+    block.querySelector(".opblock-summary-method")?.textContent ?? "GET"
+  ).trim().toUpperCase();
+  let path =
+    block.querySelector(".opblock-summary-path")?.getAttribute("data-path") ??
+    block.querySelector(".opblock-summary-path")?.textContent ??
+    "";
+  path = path.trim();
+
+  const query = new URLSearchParams();
+  const headers = [];
+  for (const row of block.querySelectorAll("tr[data-param-name]")) {
+    const name = row.getAttribute("data-param-name");
+    const where = row.getAttribute("data-param-in");
+    const value = row.querySelector("input, select")?.value ?? "";
+    if (value === "") {
+      continue;
+    }
+    if (where === "path") {
+      path = path.replace(`{${name}}`, encodeURIComponent(value));
+    } else if (where === "query") {
+      query.append(name, value);
+    } else if (where === "header") {
+      headers.push([name, value]);
+    }
+  }
+
+  const qs = query.toString();
+  const url = getBaseUrl() + path + (qs ? `?${qs}` : "");
+  // Editable textarea after "Try it out"; read-only example block before it.
+  const body =
+    block.querySelector("textarea.body-param__text")?.value ??
+    block.querySelector(".opblock-section-request-body pre")?.textContent ??
+    "";
+  return { method, url, headers, body };
+}
+
+const shellQuote = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+
+function buildCurl({ method, url, headers, body }) {
+  const parts = [`curl -X ${method} ${shellQuote(url)}`];
+  parts.push(`-H ${shellQuote("accept: application/json")}`);
+  for (const [k, v] of headers) {
+    parts.push(`-H ${shellQuote(`${k}: ${v}`)}`);
+  }
+  if (BODY_METHODS.includes(method) && body.trim() !== "") {
+    parts.push(`-H ${shellQuote("Content-Type: application/json")}`);
+    parts.push(`-d ${shellQuote(body)}`);
+  }
+  return parts.join(" \\\n  ");
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  }
+}
+
+function makeCopyButton(label, title, build) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "sca-copy";
+  b.textContent = label;
+  b.title = title;
+  b.addEventListener("click", async (e) => {
+    e.stopPropagation(); // don't toggle the operation
+    const block = b.closest(".opblock");
+    const ok = block !== null && (await copyText(build(buildRequest(block))));
+    b.textContent = ok ? "Copied!" : "Failed";
+    setTimeout(() => (b.textContent = label), 1200);
+  });
+  return b;
+}
+
+function addCopyButtons() {
+  for (const summary of document.querySelectorAll(
+    `.opblock-summary:not([${COPY_MARK}])`
+  )) {
+    summary.setAttribute(COPY_MARK, "");
+    const anchor = summary.querySelector(".authorization__btn");
+    for (const b of [
+      makeCopyButton("URL", "Copy full URL", (r) => r.url),
+      makeCopyButton("curl", "Copy as curl command", buildCurl),
+    ]) {
+      summary.insertBefore(b, anchor);
+    }
+  }
+}
+
+function watchOperations() {
+  let pending = false;
+  new MutationObserver(() => {
+    if (pending) {
+      return;
+    }
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      addCopyButtons();
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+  addCopyButtons();
+}
+
 async function init() {
   if (document.getElementById(BUTTON_ID) !== null) {
     return;
@@ -463,6 +600,7 @@ async function init() {
 
   injectStyles();
   mountFilterBar(createFilterBar());
+  watchOperations();
 }
 
 // The content script runs at document_idle, so "load" may already have fired.
