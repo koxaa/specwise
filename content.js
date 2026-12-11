@@ -305,6 +305,19 @@ function injectStyles() {
     html[data-sca-theme="dark"] .microlight:not(.highlight-code .microlight),
     html[data-sca-theme="dark"] #${FILTER_ID} .sca-method[aria-pressed=true] {
       filter: invert(1) hue-rotate(180deg); }
+    .${JSON_BAR_CLASS} { display: flex; align-items: center; gap: 8px;
+      margin: 0 0 6px; font-family: sans-serif; }
+    .${JSON_BAR_CLASS}[hidden] { display: none; }
+    .${JSON_BAR_CLASS} button { padding: 3px 10px; border: 2px solid #3b4151;
+      border-radius: 4px; background: transparent; color: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer; }
+    .${JSON_BAR_CLASS} button:hover:not(:disabled) { background: #3b4151;
+      color: #fff; }
+    .${JSON_BAR_CLASS} button:disabled { opacity: 0.4; cursor: default; }
+    .sca-json-note { font-size: 12px; }
+    .sca-json-note[data-kind=ok] { color: #2a9d5c; }
+    .sca-json-note[data-kind=error] { color: #d33; }
+    textarea.sca-json-invalid { outline: 2px solid #d33; }
     #${FILTER_ID} .sca-theme { height: 34px; box-sizing: border-box;
       margin-left: auto; padding: 0 12px; border: 2px solid #8a8f98;
       border-radius: 4px; background: transparent; color: inherit;
@@ -690,6 +703,137 @@ function addCopyButtons() {
   }
 }
 
+// ---- JSON body helper (Format / Undo) -------------------------------------
+// A toolbar is inserted before every editable request-body textarea (it only
+// exists after "Try it out"). repairJson() lives in json-repair.js. The
+// textarea is React-controlled, so values are set through the native setter
+// and an "input" event.
+
+const JSON_BAR_CLASS = "sca-json-bar";
+const JSON_MARK = "data-sca-json";
+const BODY_TEXTAREA = "textarea.body-param__text";
+const undoStacks = new WeakMap(); // textarea -> previous values
+
+function setTextareaValue(ta, value) {
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLTextAreaElement.prototype,
+    "value"
+  ).set;
+  setter.call(ta, value);
+  ta.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function isJsonBody(ta) {
+  const type = ta
+    .closest(".opblock-section-request-body, .body-param")
+    ?.querySelector("select")?.value;
+  return type === undefined || /json/i.test(type);
+}
+
+function createJsonBar(ta) {
+  const bar = document.createElement("div");
+  bar.className = JSON_BAR_CLASS;
+
+  const format = document.createElement("button");
+  format.type = "button";
+  format.textContent = "Format JSON";
+  format.title = "Pretty-print and fix common mistakes (Ctrl+Shift+F)";
+
+  const undo = document.createElement("button");
+  undo.type = "button";
+  undo.textContent = "Undo";
+  undo.disabled = true;
+
+  const note = document.createElement("span");
+  note.className = "sca-json-note";
+
+  const show = (text, kind = "") => {
+    note.textContent = text;
+    note.dataset.kind = kind;
+  };
+  const syncUndo = () => {
+    undo.disabled = !(undoStacks.get(ta)?.length > 0);
+  };
+
+  const doFormat = () => {
+    ta.classList.remove("sca-json-invalid");
+    const before = ta.value;
+    if (before.trim() === "") {
+      show("Nothing to format.", "error");
+      return;
+    }
+    const res = repairJson(before);
+    if (!res.ok) {
+      ta.classList.add("sca-json-invalid");
+      show(
+        `${res.message} (line ${res.line}, column ${res.column})`,
+        "error"
+      );
+      ta.focus();
+      ta.setSelectionRange(res.index, Math.min(res.index + 1, before.length));
+      return;
+    }
+    if (res.text === before) {
+      show("Already formatted.", "ok");
+      return;
+    }
+    const stack = undoStacks.get(ta) ?? [];
+    stack.push(before);
+    undoStacks.set(ta, stack);
+    setTextareaValue(ta, res.text);
+    syncUndo();
+    show(
+      res.fixed.length > 0 ? `Formatted. Fixed: ${res.fixed.join(", ")}.` : "Formatted.",
+      "ok"
+    );
+  };
+
+  format.addEventListener("click", doFormat);
+  undo.addEventListener("click", () => {
+    const stack = undoStacks.get(ta);
+    if (stack?.length) {
+      ta.classList.remove("sca-json-invalid");
+      setTextareaValue(ta, stack.pop());
+      show("Restored the previous text.", "ok");
+    }
+    syncUndo();
+  });
+  ta.addEventListener("input", () => {
+    ta.classList.remove("sca-json-invalid");
+    if (note.dataset.kind === "error") {
+      show("");
+    }
+  });
+  ta.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      doFormat();
+    }
+  });
+
+  bar.append(format, undo, note);
+  return bar;
+}
+
+function addJsonTools() {
+  // Drop toolbars whose textarea React has since replaced (e.g. after Cancel).
+  for (const bar of document.querySelectorAll(`.${JSON_BAR_CLASS}`)) {
+    if (!bar.nextElementSibling?.matches(BODY_TEXTAREA)) {
+      bar.remove();
+    }
+  }
+  for (const ta of document.querySelectorAll(BODY_TEXTAREA)) {
+    if (!ta.hasAttribute(JSON_MARK)) {
+      ta.setAttribute(JSON_MARK, "");
+      ta.before(createJsonBar(ta));
+    }
+    const bar = ta.previousElementSibling;
+    if (bar?.classList.contains(JSON_BAR_CLASS)) {
+      bar.hidden = !isJsonBody(ta);
+    }
+  }
+}
+
 function watchOperations() {
   let pending = false;
   new MutationObserver(() => {
@@ -700,9 +844,11 @@ function watchOperations() {
     requestAnimationFrame(() => {
       pending = false;
       addCopyButtons();
+      addJsonTools();
     });
   }).observe(document.body, { childList: true, subtree: true });
   addCopyButtons();
+  addJsonTools();
 }
 
 // ---- Remember auth --------------------------------------------------------

@@ -36,7 +36,7 @@ async function syncScripts() {
     {
       id: "sca-content",
       matches,
-      js: ["content.js"],
+      js: ["json-repair.js", "content.js"],
       runAt: "document_idle",
     },
     {

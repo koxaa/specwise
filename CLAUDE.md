@@ -9,6 +9,7 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 - `background.js` — service worker: registers content.js + auth-bridge.js via `chrome.scripting.registerContentScripts` on the user's custom addresses (`customUrls` in `chrome.storage.sync`), only for origins with granted host permission. Toolbar icon click opens the options page.
 - `options.html` / `options.js` — settings page (list of custom addresses; requests/removes optional host permissions per origin).
 - `patterns.js` — `toPattern` / `toOrigin`, shared by options page and service worker, unit-testable in node.
+- `json-repair.js` — pure tolerant JSON parser/pretty-printer (`repairJson`), loaded before content.js (manifest + `background.js` registration both list it). Unit-testable in node via `module.exports`.
 - `auth-bridge.js` — runs in the page's MAIN world (needs Chrome 111+) to reach `window.ui`; talks to content.js via `window.postMessage` (`sca` / `sca-main`).
 
 ## How content.js works
@@ -37,7 +38,7 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 - Custom addresses (P6) done: options page + dynamic registration. Overlap with the built-in match can inject twice (second content.js run throws on redeclared consts, harmless). Verified only with a stubbed `chrome.*` and node tests for `patterns.js`; the service worker was not run in real Chrome.
 - "Remember auth" checkbox sits under Authorize via a CSS grid (`.sca-auth-grid` on `.auth-wrapper`).
 - Dark theme (P7) done: "Dark theme" toggle at the right of the filter bar, saved as `swaggerCollapseAll:theme`, applied at the very start of `init` (no white flash). Implemented as `filter: invert(1) hue-rotate(180deg)` on `<html>` with a second identical filter on elements that must keep their look (`img`, `.topbar`, method badges, `.highlight-code`, `.microlight` outside `.highlight-code`). Gotcha: re-inverting a nested element inside an already re-inverted one flips it back, hence the `:not(.highlight-code .microlight)`. Fixed-position modals still work.
-- Planned (P8): JSON body helper: "Format" button over the editable request-body textarea that pretty-prints and repairs common mistakes (trailing commas, single quotes, unquoted keys, comments, smart quotes, Python True/None), shows error line/column if unrepairable, with Undo. Textarea is React-controlled: set value via the native setter + dispatch `input`.
+- JSON helper (P8) done: "Format JSON" + "Undo" toolbar inserted before each editable `textarea.body-param__text` (after "Try it out"; hidden when the content type isn't JSON), Ctrl+Shift+F in the textarea. Repairs comments, trailing/missing commas, single/smart quotes, unquoted keys, True/None, loose numbers; keeps key order and big-number digits. On failure shows message + line/column, selects the spot, leaves the text untouched. Value is written via native setter + `input` event (React-controlled); verified Swagger's redux state receives it. Test: node script against `json-repair.js` (26 cases passed).
 
 ## Development
 
