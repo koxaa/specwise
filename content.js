@@ -240,6 +240,54 @@ const FILTER_DEBOUNCE_MS = 200;
 const filter = { query: "", methods: new Set(), active: false, stash: null };
 let filterRun = 0;
 
+// ---- Dark theme -----------------------------------------------------------
+// Swagger UI has no dark mode and hard-codes its colors, so the whole page is
+// inverted (hue-rotated back to keep colors recognisable) and the parts that
+// should keep their original look (code blocks, method badges, logos) are
+// inverted a second time. A full invert is an involution, so those come back
+// exactly. State is the data-sca-theme attribute on <html>.
+
+const THEME_KEY = "swaggerCollapseAll:theme";
+
+function readTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function applyTheme(theme) {
+  if (theme === "dark") {
+    document.documentElement.setAttribute("data-sca-theme", "dark");
+  } else {
+    document.documentElement.removeAttribute("data-sca-theme");
+  }
+}
+
+function createThemeToggle() {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "sca-theme";
+  const render = () => {
+    const dark = readTheme() === "dark";
+    btn.textContent = dark ? "Light theme" : "Dark theme";
+    btn.setAttribute("aria-pressed", String(dark));
+  };
+  btn.addEventListener("click", () => {
+    const next = readTheme() === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // The theme still switches for this page view.
+    }
+    applyTheme(next);
+    render();
+  });
+  render();
+  return btn;
+}
+
 function injectStyles() {
   if (document.getElementById("scaStyles") !== null) {
     return;
@@ -247,6 +295,21 @@ function injectStyles() {
   const style = document.createElement("style");
   style.id = "scaStyles";
   style.textContent = `
+    html[data-sca-theme="dark"] { background: #fff;
+      filter: invert(1) hue-rotate(180deg); }
+    html[data-sca-theme="dark"] img,
+    html[data-sca-theme="dark"] video,
+    html[data-sca-theme="dark"] .topbar,
+    html[data-sca-theme="dark"] .opblock-summary-method,
+    html[data-sca-theme="dark"] .highlight-code,
+    html[data-sca-theme="dark"] .microlight:not(.highlight-code .microlight),
+    html[data-sca-theme="dark"] #${FILTER_ID} .sca-method[aria-pressed=true] {
+      filter: invert(1) hue-rotate(180deg); }
+    #${FILTER_ID} .sca-theme { height: 34px; box-sizing: border-box;
+      margin-left: auto; padding: 0 12px; border: 2px solid #8a8f98;
+      border-radius: 4px; background: transparent; color: inherit;
+      font-weight: 700; font-size: 12px; cursor: pointer; }
+    #${FILTER_ID} .sca-theme:hover { background: rgba(128,128,128,0.2); }
     [data-sca-hidden] { display: none !important; }
     #${FILTER_ID} { display: flex; flex-wrap: wrap; align-items: center;
       gap: 8px; margin: 12px auto; padding: 0 20px; max-width: 1460px;
@@ -494,6 +557,7 @@ function createFilterBar() {
   }
 
   bar.appendChild(count);
+  bar.appendChild(createThemeToggle());
   return bar;
 }
 
@@ -744,6 +808,10 @@ async function init() {
   if (document.getElementById(BUTTON_ID) !== null) {
     return;
   }
+
+  // Before the wait below, so a dark page doesn't flash white first.
+  injectStyles();
+  applyTheme(readTheme());
 
   if (!(await waitForOperations())) {
     return;
