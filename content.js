@@ -49,6 +49,7 @@ function createButton() {
   const btn = document.createElement("button");
   btn.className = "btn";
   btn.id = BUTTON_ID;
+  btn.style.marginLeft = "10px";
   btn.onclick = () => toggleAll(btn);
   setLabel(btn, getToggles().some(isExpanded));
   return btn;
