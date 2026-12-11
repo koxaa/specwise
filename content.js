@@ -251,9 +251,19 @@ function injectStyles() {
     #${FILTER_ID} { display: flex; flex-wrap: wrap; align-items: center;
       gap: 8px; margin: 12px auto; padding: 0 20px; max-width: 1460px;
       box-sizing: border-box; font-family: sans-serif; }
-    #${FILTER_ID} input[type=search] { flex: 1 1 260px; min-width: 200px;
-      padding: 6px 10px; border: 2px solid #8a8f98; border-radius: 4px;
-      font-size: 14px; }
+    #${FILTER_ID} .sca-input-wrap { position: relative; flex: 1 1 260px;
+      min-width: 200px; display: flex; }
+    #${FILTER_ID} input[type=search] { width: 100%; box-sizing: border-box;
+      padding: 6px 30px 6px 10px; border: 2px solid #8a8f98;
+      border-radius: 4px; font-size: 14px; }
+    #${FILTER_ID} input[type=search]::-webkit-search-cancel-button {
+      display: none; }
+    #${FILTER_ID} .sca-clear { position: absolute; right: 6px; top: 50%;
+      transform: translateY(-50%); width: 20px; height: 20px; padding: 0;
+      border: 0; border-radius: 50%; background: transparent; color: #3b4151;
+      font-size: 18px; line-height: 18px; cursor: pointer; }
+    #${FILTER_ID} .sca-clear:hover { background: rgba(0,0,0,0.12); }
+    #${FILTER_ID} .sca-clear[hidden] { display: none; }
     #${FILTER_ID} .sca-method { padding: 4px 10px; border: 2px solid #8a8f98;
       border-radius: 4px; background: transparent; color: inherit;
       font-weight: 700; font-size: 12px; cursor: pointer; }
@@ -389,10 +399,22 @@ function createFilterBar() {
   const bar = document.createElement("div");
   bar.id = FILTER_ID;
 
+  const wrap = document.createElement("span");
+  wrap.className = "sca-input-wrap";
+
   const input = document.createElement("input");
   input.type = "search";
   input.placeholder = "Filter endpoints (path, description, tag)…";
-  bar.appendChild(input);
+  wrap.appendChild(input);
+
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.className = "sca-clear";
+  clear.textContent = "×";
+  clear.title = "Clear filter";
+  clear.hidden = true;
+  wrap.appendChild(clear);
+  bar.appendChild(wrap);
 
   const count = document.createElement("span");
   count.className = "sca-count";
@@ -403,17 +425,25 @@ function createFilterBar() {
     timer = setTimeout(() => applyFilter(count), FILTER_DEBOUNCE_MS);
   };
 
+  const clearText = () => {
+    input.value = "";
+    filter.query = "";
+    clear.hidden = true;
+    schedule();
+    input.focus();
+  };
+
   input.addEventListener("input", () => {
     filter.query = input.value;
+    clear.hidden = input.value === "";
     schedule();
   });
   input.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && input.value !== "") {
-      input.value = "";
-      filter.query = "";
-      schedule();
+      clearText();
     }
   });
+  clear.addEventListener("click", clearText);
 
   for (const m of FILTER_METHODS) {
     const chip = document.createElement("button");
