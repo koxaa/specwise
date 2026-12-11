@@ -46,6 +46,14 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 
 Name: **Specwise**. Direction A, indigo: primary `#4F46E5`, soft `#C7D2FE`, deep `#1E1B4B`, hover `#4338CA`. Icon: indigo rounded square with white `{ }` braces and a lilac dot (`icons/icon.svg` is the source; `icon-16/32/48/128.png` were rasterized from it in a browser canvas). HTTP-method chips keep Swagger's own method colors on purpose, and deprecated rows keep amber; indigo is used for the extension's own controls (filter, copy buttons, theme toggle, Collapse button, JSON bar, popup/options). Don't introduce green (reads as Swagger) or more accent colors.
 
+## Roadmap / ideas (not started)
+
+- **Remember filters and endpoint inputs (opt-in checkbox).** One checkbox (off by default, like "Remember auth") that persists:
+  - the last filter: search text and pressed method chips, restored on load (re-run `applyFilter` after `restoreState`);
+  - what the user filled into endpoints: path/query/header parameter values and request bodies, keyed by operation id (`.opblock` id), restored when the operation is rendered (operations render lazily, so hook into the existing MutationObserver in `watchOperations`).
+  - Notes: inputs are React-controlled, so write them with the native value setter + a bubbling `input` event (see `setTextareaValue`). Request bodies and parameters can contain sensitive data, so store in localStorage in plain text only when the box is ticked, and clear on untick (same pattern and warning as auth). Consider a size cap and a "Clear saved inputs" button. Keys keep the legacy `swaggerCollapseAll:` prefix.
+- Possible: "Deprecated" filter chip, popup settings for the theme default, screenshots in the README.
+
 ## Development
 
 No tooling. To run: open `chrome://extensions`, enable Developer mode, "Load unpacked", select this folder. After edits press reload on the extension card and refresh the Swagger page. Test against any Swagger UI served at `/swagger/index.html` (e.g. an ASP.NET Core Swashbuckle app on localhost).
