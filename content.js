@@ -290,9 +290,13 @@ function injectStyles() {
       content: "DEPRECATED"; margin-left: 10px; padding: 1px 6px;
       border-radius: 3px; background: #d97706; color: #fff; font-size: 10px;
       font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
+    .sca-auth-grid { display: grid !important;
+      grid-template-columns: auto auto; justify-content: end;
+      align-items: center; column-gap: 0; row-gap: 6px; }
+    .sca-auth-grid > .sca-remember { grid-column: 1; grid-row: 2;
+      justify-self: center; margin: 0; }
     .sca-remember { display: inline-flex; align-items: center; gap: 4px;
-      margin-left: 10px; font-size: 13px; cursor: pointer;
-      white-space: nowrap; }
+      font-size: 12px; cursor: pointer; white-space: nowrap; }
     .sca-copy { margin: 0 0 0 8px !important; padding: 2px 8px; border: 1px solid #3b4151;
       border-radius: 3px; background: #fff; color: #3b4151; font-size: 11px;
       font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -753,7 +757,9 @@ async function init() {
 
   const btn = createButton();
   mountButton(btn);
-  btn.after(createRememberCheckbox());
+  // Two-column grid: [Authorize][Collapse] on row 1, checkbox under Authorize.
+  btn.parentElement.classList.add("sca-auth-grid");
+  btn.parentElement.appendChild(createRememberCheckbox());
   watchAuth();
   if (rememberAuth) {
     restoreAuth(); // not awaited: independent of the group state restore

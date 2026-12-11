@@ -6,6 +6,9 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 
 - `manifest.json` — MV3 manifest. No background worker, popup, permissions or icons. Two content scripts on `http(s)://*:*/swagger/index.html`.
 - `content.js` — main logic (isolated world). No build step, no dependencies, no tests.
+- `background.js` — service worker: registers content.js + auth-bridge.js via `chrome.scripting.registerContentScripts` on the user's custom addresses (`customUrls` in `chrome.storage.sync`), only for origins with granted host permission. Toolbar icon click opens the options page.
+- `options.html` / `options.js` — settings page (list of custom addresses; requests/removes optional host permissions per origin).
+- `patterns.js` — `toPattern` / `toOrigin`, shared by options page and service worker, unit-testable in node.
 - `auth-bridge.js` — runs in the page's MAIN world (needs Chrome 111+) to reach `window.ui`; talks to content.js via `window.postMessage` (`sca` / `sca-main`).
 
 ## How content.js works
@@ -31,6 +34,8 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 - Copy URL/curl (P3) done: "URL" and "curl" buttons in every `.opblock-summary`, injected by a MutationObserver (operations render lazily). Base URL comes from `.servers select` else `location.origin` (Swagger 2 `basePath` is not handled). Uses path/query/header values and request body typed or shown in the operation; `copy` falls back to execCommand on non-secure origins.
 - Remember auth (P4) done: opt-in checkbox next to Authorize (`swaggerCollapseAll:rememberAuth`); the authorized state from `ui.authSelectors.authorized()` is stored in plain text in localStorage (`swaggerCollapseAll:auth`), re-applied via `ui.authActions.authorize` on load and cleared on logout/untick.
 - Deprecated highlight (P5) done, CSS only: Swagger adds `.opblock-deprecated` to deprecated operations; we override its fading with an amber dashed border, striped background and a DEPRECATED badge (`::after` on `.opblock-summary-path-description-wrapper`). The current test API has no deprecated operations, so it was verified by adding the class manually. Possible extension: a "Deprecated" filter chip.
+- Custom addresses (P6) done: options page + dynamic registration. Overlap with the built-in match can inject twice (second content.js run throws on redeclared consts, harmless). Verified only with a stubbed `chrome.*` and node tests for `patterns.js`; the service worker was not run in real Chrome.
+- "Remember auth" checkbox sits under Authorize via a CSS grid (`.sca-auth-grid` on `.auth-wrapper`).
 
 ## Development
 

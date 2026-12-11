@@ -1,8 +1,26 @@
 {
   "manifest_version": 3,
   "name": "SwaggerCollapseAll",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Adds a button to Swagger UI that collapses or expands all operations and models at once.",
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "SwaggerCollapseAll settings"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "content_scripts": [
     {
       "matches": [
