@@ -147,7 +147,8 @@ function snapshotState() {
 }
 
 function saveState() {
-  if (restoring) {
+  // While a filter is active every group is force-opened; don't persist that.
+  if (restoring || filter.active) {
     return;
   }
   try {
@@ -226,6 +227,224 @@ function watchClicks() {
   );
 }
 
+// ---- Search & filter ------------------------------------------------------
+// Operations are only in the DOM while their tag group is open, so an active
+// filter first opens every group (remembering which were open) and then hides
+// non-matching operations/groups with a data attribute (React-safe: unlike a
+// class it is not overwritten when Swagger re-renders className).
+
+const FILTER_ID = "scaFilterBar";
+const FILTER_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+const FILTER_DEBOUNCE_MS = 200;
+
+const filter = { query: "", methods: new Set(), active: false, stash: null };
+let filterRun = 0;
+
+function injectStyles() {
+  if (document.getElementById("scaStyles") !== null) {
+    return;
+  }
+  const style = document.createElement("style");
+  style.id = "scaStyles";
+  style.textContent = `
+    [data-sca-hidden] { display: none !important; }
+    #${FILTER_ID} { display: flex; flex-wrap: wrap; align-items: center;
+      gap: 8px; margin: 12px auto; padding: 0 20px; max-width: 1460px;
+      box-sizing: border-box; font-family: sans-serif; }
+    #${FILTER_ID} input[type=search] { flex: 1 1 260px; min-width: 200px;
+      padding: 6px 10px; border: 2px solid #8a8f98; border-radius: 4px;
+      font-size: 14px; }
+    #${FILTER_ID} .sca-method { padding: 4px 10px; border: 2px solid #8a8f98;
+      border-radius: 4px; background: transparent; color: inherit;
+      font-weight: 700; font-size: 12px; cursor: pointer; }
+    #${FILTER_ID} .sca-method[aria-pressed=true] { background: #3b4151;
+      border-color: #3b4151; color: #fff; }
+    #${FILTER_ID} .sca-count { font-size: 13px; opacity: 0.7; }
+  `;
+  document.head.appendChild(style);
+}
+
+function matches(block, tagName, tokens) {
+  const method = (
+    block.querySelector(".opblock-summary-method")?.textContent ?? ""
+  ).trim().toUpperCase();
+  if (filter.methods.size > 0 && !filter.methods.has(method)) {
+    return false;
+  }
+  if (tokens.length === 0) {
+    return true;
+  }
+  const path =
+    block.querySelector(".opblock-summary-path")?.getAttribute("data-path") ??
+    block.querySelector(".opblock-summary-path")?.textContent ??
+    "";
+  const desc =
+    block.querySelector(".opblock-summary-description")?.textContent ?? "";
+  const hay = `${method} ${path} ${desc} ${tagName}`.toLowerCase();
+  return tokens.every((t) => hay.includes(t));
+}
+
+function clearHidden() {
+  for (const el of document.querySelectorAll("[data-sca-hidden]")) {
+    el.removeAttribute("data-sca-hidden");
+  }
+}
+
+function applyHidden(countEl) {
+  const tokens = filter.query.toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  let total = 0;
+  for (const section of document.querySelectorAll(".opblock-tag-section")) {
+    const tagName =
+      section.querySelector("h3.opblock-tag")?.dataset.tag ?? "";
+    let anyVisible = false;
+    for (const block of section.querySelectorAll(".opblock")) {
+      total++;
+      const ok = matches(block, tagName, tokens);
+      if (ok) {
+        block.removeAttribute("data-sca-hidden");
+        anyVisible = true;
+        shown++;
+      } else {
+        block.setAttribute("data-sca-hidden", "");
+      }
+    }
+    if (anyVisible) {
+      section.removeAttribute("data-sca-hidden");
+    } else {
+      section.setAttribute("data-sca-hidden", "");
+    }
+  }
+  countEl.textContent = `${shown} / ${total}`;
+}
+
+// Runs are queued so a new filter never starts while a previous one is still
+// opening/restoring groups; superseded runs are skipped.
+let filterQueue = Promise.resolve();
+
+function applyFilter(countEl) {
+  const run = ++filterRun;
+  filterQueue = filterQueue.then(() => runFilter(countEl, run));
+  return filterQueue;
+}
+
+async function runFilter(countEl, run) {
+  if (run !== filterRun) {
+    return;
+  }
+  const wantActive = filter.query.trim() !== "" || filter.methods.size > 0;
+
+  if (!wantActive) {
+    if (filter.active) {
+      clearHidden();
+      const stash = filter.stash;
+      filter.stash = null;
+      restoring = true;
+      try {
+        for (const h of document.querySelectorAll("h3.opblock-tag[data-tag]")) {
+          const btn = h.querySelector(".expand-operation");
+          const want = stash?.[h.dataset.tag];
+          if (btn !== null && typeof want === "boolean" && isExpanded(btn) !== want) {
+            btn.click();
+          }
+        }
+        await sleep(RENDER_WAIT_MS);
+      } finally {
+        restoring = false;
+        filter.active = false;
+      }
+      saveState();
+    }
+    countEl.textContent = "";
+    return;
+  }
+
+  if (!filter.active) {
+    filter.stash = snapshotState().tags;
+    filter.active = true;
+  }
+
+  // Open every group so all operations are rendered.
+  let opened = false;
+  for (const btn of document.getElementsByClassName("expand-operation")) {
+    if (!isExpanded(btn)) {
+      btn.click();
+      opened = true;
+    }
+  }
+  if (opened) {
+    await sleep(RENDER_WAIT_MS);
+  }
+  if (run !== filterRun) {
+    return; // superseded by newer input
+  }
+  applyHidden(countEl);
+}
+
+function createFilterBar() {
+  const bar = document.createElement("div");
+  bar.id = FILTER_ID;
+
+  const input = document.createElement("input");
+  input.type = "search";
+  input.placeholder = "Filter endpoints (path, description, tag)…";
+  bar.appendChild(input);
+
+  const count = document.createElement("span");
+  count.className = "sca-count";
+
+  let timer = null;
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => applyFilter(count), FILTER_DEBOUNCE_MS);
+  };
+
+  input.addEventListener("input", () => {
+    filter.query = input.value;
+    schedule();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && input.value !== "") {
+      input.value = "";
+      filter.query = "";
+      schedule();
+    }
+  });
+
+  for (const m of FILTER_METHODS) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "sca-method";
+    chip.textContent = m;
+    chip.setAttribute("aria-pressed", "false");
+    chip.addEventListener("click", () => {
+      const on = !filter.methods.has(m);
+      if (on) {
+        filter.methods.add(m);
+      } else {
+        filter.methods.delete(m);
+      }
+      chip.setAttribute("aria-pressed", String(on));
+      schedule();
+    });
+    bar.appendChild(chip);
+  }
+
+  bar.appendChild(count);
+  return bar;
+}
+
+function mountFilterBar(bar) {
+  const anchor =
+    document.querySelector(".scheme-container") ??
+    document.querySelector(".information-container");
+  if (anchor === null) {
+    return false;
+  }
+  anchor.after(bar);
+  return true;
+}
+
 async function init() {
   if (document.getElementById(BUTTON_ID) !== null) {
     return;
@@ -241,6 +460,9 @@ async function init() {
   await restoreState();
   setLabel(btn, getToggles().some(isExpanded));
   watchClicks();
+
+  injectStyles();
+  mountFilterBar(createFilterBar());
 }
 
 // The content script runs at document_idle, so "load" may already have fired.

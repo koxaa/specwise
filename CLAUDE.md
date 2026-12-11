@@ -26,6 +26,7 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 - Manifest lacks `icons`.
 - Not tested in a real loaded extension yet, only by injecting the code into the page via JS.
 - State persistence (P1) done: tag groups, open operations and Models are saved to localStorage under `swaggerCollapseAll:state`. Roadmap: search/filter, copy URL/curl, remember auth token, deprecated highlight, options page with custom URLs, dark theme.
+- Search/filter (P2) done: input + method chips (GET/POST/PUT/PATCH/DELETE) above the operations. An active filter force-opens all groups (stashing their state, restored on clear) and hides non-matching ops with `data-sca-hidden`. Runs are queued via `filterQueue`. State saving is suppressed while a filter is active.
 
 ## Development
 
