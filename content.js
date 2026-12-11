@@ -1,100 +1,117 @@
-async function tryGetExpands() {
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  let expand_buttons = document.getElementsByClassName("expand-operation");
-  while (expand_buttons.length == 0) {
-    await sleep(800);
-    expand_buttons = document.getElementsByClassName("expand-operation");
-  }
+const BUTTON_ID = "collapseButtonId";
+const POLL_INTERVAL_MS = 800;
+const POLL_TIMEOUT_MS = 30000;
 
-  return expand_buttons;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitForOperations() {
+  const deadline = Date.now() + POLL_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    if (document.getElementsByClassName("expand-operation").length > 0) {
+      return true;
+    }
+    await sleep(POLL_INTERVAL_MS);
+  }
+  return false;
 }
 
-window.onload = async function init() {
-  let expand_buttons = await tryGetExpands();
-  console.log(expand_buttons);
-
-  let modelsButton = document.querySelector(".models-control");
-  console.log(modelsButton);
-
-  var expanded = true;
-  function toggleExpandOnClick() {
-    console.log("Clicked");
-    expanded = !expanded;
-    console.log("New expanded value: " + expanded);
-
-    for (let elem of expand_buttons) {
-      console.log(`Element's ariaExpanded: ` + elem.ariaExpanded);
-
-      if (elem.ariaExpanded !== expanded.toString()) {
-        elem.click();
-      }
-    }
-
-    if (modelsButton.ariaExpanded !== expanded.toString()) {
-      modelsButton.click();
-    }
-
-    const btn = document.querySelector("#collapseButtonId");
-    if (expanded) {
-      btn.innerHTML = "<span>Collapse</span>";
-    }
-    btn.innerHTML = "<span>Expand</span>";
+// Queried on every call: Swagger UI re-renders, so cached nodes go stale.
+function getToggles() {
+  const toggles = [...document.getElementsByClassName("expand-operation")];
+  const modelsButton = document.querySelector(".models-control");
+  if (modelsButton !== null) {
+    toggles.push(modelsButton);
   }
+  return toggles;
+}
 
-  var toggleExpand = document.createElement("button");
-  toggleExpand.className = "btn";
-  toggleExpand.onclick = toggleExpandOnClick;
-  toggleExpand.title = "Collapse all";
-  toggleExpand.innerHTML = "<span>Collapse</span>";
-  toggleExpand.id = "collapseButtonId";
+const isExpanded = (elem) => elem.getAttribute("aria-expanded") === "true";
 
+// The label names the action the next click performs.
+function setLabel(btn, willCollapse) {
+  btn.innerHTML = willCollapse ? "<span>Collapse</span>" : "<span>Expand</span>";
+  btn.title = willCollapse ? "Collapse all" : "Expand all";
+}
+
+function toggleAll(btn) {
+  // If anything is open, collapse everything; otherwise expand everything.
+  const expand = !getToggles().some(isExpanded);
+  for (const elem of getToggles()) {
+    if (isExpanded(elem) !== expand) {
+      elem.click();
+    }
+  }
+  // aria-expanded updates asynchronously, so set the label from the new target.
+  setLabel(btn, expand);
+}
+
+function createButton() {
+  const btn = document.createElement("button");
+  btn.className = "btn";
+  btn.id = BUTTON_ID;
+  btn.onclick = () => toggleAll(btn);
+  setLabel(btn, getToggles().some(isExpanded));
+  return btn;
+}
+
+function mountButton(btn) {
   const authWrapper = document.querySelector(".auth-wrapper");
   if (authWrapper !== null) {
-    authWrapper.appendChild(toggleExpand);
-    return;
+    authWrapper.appendChild(btn);
+    return true;
   }
-
-  console.log(`authWrapper !== null: ${authWrapper !== null}`);
 
   const myAuthWrapper = document.createElement("div");
   myAuthWrapper.className = "auth-wrapper";
-  myAuthWrapper.appendChild(toggleExpand);
+  myAuthWrapper.appendChild(btn);
 
   const schemes = document.querySelector("section.schemes");
   if (schemes !== null) {
     schemes.appendChild(myAuthWrapper);
-    return;
+    return true;
   }
 
-  console.log(`schemes !== null: ${schemes !== null}`);
-
   const mySchemes = document.createElement("section");
+  mySchemes.className = "schemes wrapper block col-12";
   mySchemes.appendChild(myAuthWrapper);
-  mySchemes.classList = "schemes wrapper block col-12";
 
   const schemeContainer = document.querySelector(".scheme-container");
   if (schemeContainer !== null) {
     schemeContainer.appendChild(mySchemes);
-    return;
+    return true;
   }
 
-  const mySchemeContainer = document.createElement("div", (opt) => {
-    opt.className(".scheme-container");
-  });
-  mySchemeContainer.appendChild(mySchemes);
+  const mySchemeContainer = document.createElement("div");
   mySchemeContainer.className = "scheme-container";
+  mySchemeContainer.appendChild(mySchemes);
 
   const body = document.querySelector("div > .information-container");
-
   if (body === null) {
     console.error(
-      "Error occurred 'div > .information-container' does not exists"
+      "SwaggerCollapseAll: 'div > .information-container' does not exist"
     );
-    return;
+    return false;
   }
 
   body.appendChild(mySchemeContainer);
-  console.log(mySchemeContainer);
+  return true;
+}
 
-  console.log(body);
-};
+async function init() {
+  if (document.getElementById(BUTTON_ID) !== null) {
+    return;
+  }
+
+  if (!(await waitForOperations())) {
+    return;
+  }
+
+  mountButton(createButton());
+}
+
+// The content script runs at document_idle, so "load" may already have fired.
+if (document.readyState === "complete") {
+  init();
+} else {
+  window.addEventListener("load", init);
+}
