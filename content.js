@@ -277,6 +277,19 @@ function injectStyles() {
     #${FILTER_ID} .sca-method[data-method=PUT] { --sca-c: #fca130; }
     #${FILTER_ID} .sca-method[data-method=PATCH] { --sca-c: #50e3c2; }
     #${FILTER_ID} .sca-method[data-method=DELETE] { --sca-c: #f93e3e; }
+    /* Swagger marks deprecated operations with .opblock-deprecated and only
+       fades them; make them clearly visible without hiding anything. */
+    .opblock.opblock-deprecated { opacity: 1 !important;
+      border: 1px dashed #d97706 !important;
+      background: repeating-linear-gradient(45deg, rgba(217,119,6,0.07),
+        rgba(217,119,6,0.07) 10px, rgba(217,119,6,0.14) 10px,
+        rgba(217,119,6,0.14) 20px) !important; }
+    .opblock.opblock-deprecated .opblock-summary-method {
+      filter: grayscale(0.3); }
+    .opblock.opblock-deprecated .opblock-summary-path-description-wrapper::after {
+      content: "DEPRECATED"; margin-left: 10px; padding: 1px 6px;
+      border-radius: 3px; background: #d97706; color: #fff; font-size: 10px;
+      font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
     .sca-remember { display: inline-flex; align-items: center; gap: 4px;
       margin-left: 10px; font-size: 13px; cursor: pointer;
       white-space: nowrap; }

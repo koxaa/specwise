@@ -30,6 +30,7 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 - Search/filter (P2) done: input + method chips (GET/POST/PUT/PATCH/DELETE) above the operations. An active filter force-opens all groups (stashing their state, restored on clear) and hides non-matching ops with `data-sca-hidden`. Runs are queued via `filterQueue`. State saving is suppressed while a filter is active.
 - Copy URL/curl (P3) done: "URL" and "curl" buttons in every `.opblock-summary`, injected by a MutationObserver (operations render lazily). Base URL comes from `.servers select` else `location.origin` (Swagger 2 `basePath` is not handled). Uses path/query/header values and request body typed or shown in the operation; `copy` falls back to execCommand on non-secure origins.
 - Remember auth (P4) done: opt-in checkbox next to Authorize (`swaggerCollapseAll:rememberAuth`); the authorized state from `ui.authSelectors.authorized()` is stored in plain text in localStorage (`swaggerCollapseAll:auth`), re-applied via `ui.authActions.authorize` on load and cleared on logout/untick.
+- Deprecated highlight (P5) done, CSS only: Swagger adds `.opblock-deprecated` to deprecated operations; we override its fading with an amber dashed border, striped background and a DEPRECATED badge (`::after` on `.opblock-summary-path-description-wrapper`). The current test API has no deprecated operations, so it was verified by adding the class manually. Possible extension: a "Deprecated" filter chip.
 
 ## Development
 
