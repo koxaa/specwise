@@ -259,7 +259,7 @@ function injectStyles() {
       font-weight: 700; font-size: 12px; cursor: pointer; }
     #${FILTER_ID} .sca-method[aria-pressed=true] { background: #3b4151;
       border-color: #3b4151; color: #fff; }
-    .sca-copy { margin: 0 0 0 6px; padding: 2px 8px; border: 1px solid #3b4151;
+    .sca-copy { margin: 0 0 0 8px !important; padding: 2px 8px; border: 1px solid #3b4151;
       border-radius: 3px; background: #fff; color: #3b4151; font-size: 11px;
       font-weight: 700; cursor: pointer; white-space: nowrap; }
     .sca-copy:hover { background: #3b4151; color: #fff; }
