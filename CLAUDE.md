@@ -14,17 +14,17 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 3. Creates a `<button class="btn" id="collapseButtonId">` and mounts it using a fallback chain: `.auth-wrapper` → `section.schemes` → `.scheme-container` → `div > .information-container`, creating the missing wrapper elements as needed.
 4. On click it flips the `expanded` flag (initial value `true`) and clicks every operation button and the models button whose `ariaExpanded` differs from the target state.
 
+## Behavior notes
+
+- Toggles are looked up on every click (Swagger re-renders); state is derived from `aria-expanded`: if anything is open the click collapses all, otherwise expands all.
+- `aria-expanded` updates asynchronously after `.click()`, so the label is set from the target state, not re-read from the DOM.
+- Polling for operations gives up after 30 s.
+
 ## Known issues / TODO
 
-- Label bug in `toggleExpandOnClick`: missing `else`, so the button always ends up reading "Expand".
-- `expand_buttons` is captured once; operations added later (re-render, filter, tag expanded) are not included. `HTMLCollection` is live, but the Models button is a single captured node.
-- `modelsButton` is not null-checked (throws if the Models section is absent).
-- Assumes the initial state is "expanded", which is not true when Swagger's `docExpansion` is `none`/`list`. Better to derive state from the DOM.
-- `document.createElement("div", (opt) => ...)` passes a callback as the options argument; it's meaningless and should be removed.
-- Heavy `console.log` debugging left in.
 - URL match only covers `/swagger/index.html` (no custom paths, no `/swagger-ui/`, no `file://`).
-- `window.onload` assignment may overwrite page handlers; prefer `addEventListener` or `run_at: document_idle`.
-- Manifest lacks `description` and `icons`.
+- Manifest lacks `icons`.
+- Not tested in a real loaded extension yet, only by injecting the code into the page via JS.
 
 ## Development
 
