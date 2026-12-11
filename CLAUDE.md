@@ -4,8 +4,9 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 
 ## Structure
 
-- `manifest.json` — MV3 manifest, v1.0.0. No background worker, popup, permissions or icons. A single content script is injected on `http(s)://*:*/swagger/index.html`.
-- `content.js` — the entire logic. No build step, no dependencies, no tests.
+- `manifest.json` — MV3 manifest. No background worker, popup, permissions or icons. Two content scripts on `http(s)://*:*/swagger/index.html`.
+- `content.js` — main logic (isolated world). No build step, no dependencies, no tests.
+- `auth-bridge.js` — runs in the page's MAIN world (needs Chrome 111+) to reach `window.ui`; talks to content.js via `window.postMessage` (`sca` / `sca-main`).
 
 ## How content.js works
 
@@ -28,6 +29,7 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 - State persistence (P1) done: tag groups, open operations and Models are saved to localStorage under `swaggerCollapseAll:state`. Roadmap: search/filter, copy URL/curl, remember auth token, deprecated highlight, options page with custom URLs, dark theme.
 - Search/filter (P2) done: input + method chips (GET/POST/PUT/PATCH/DELETE) above the operations. An active filter force-opens all groups (stashing their state, restored on clear) and hides non-matching ops with `data-sca-hidden`. Runs are queued via `filterQueue`. State saving is suppressed while a filter is active.
 - Copy URL/curl (P3) done: "URL" and "curl" buttons in every `.opblock-summary`, injected by a MutationObserver (operations render lazily). Base URL comes from `.servers select` else `location.origin` (Swagger 2 `basePath` is not handled). Uses path/query/header values and request body typed or shown in the operation; `copy` falls back to execCommand on non-secure origins.
+- Remember auth (P4) done: opt-in checkbox next to Authorize (`swaggerCollapseAll:rememberAuth`); the authorized state from `ui.authSelectors.authorized()` is stored in plain text in localStorage (`swaggerCollapseAll:auth`), re-applied via `ui.authActions.authorize` on load and cleared on logout/untick.
 
 ## Development
 

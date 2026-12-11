@@ -277,6 +277,9 @@ function injectStyles() {
     #${FILTER_ID} .sca-method[data-method=PUT] { --sca-c: #fca130; }
     #${FILTER_ID} .sca-method[data-method=PATCH] { --sca-c: #50e3c2; }
     #${FILTER_ID} .sca-method[data-method=DELETE] { --sca-c: #f93e3e; }
+    .sca-remember { display: inline-flex; align-items: center; gap: 4px;
+      margin-left: 10px; font-size: 13px; cursor: pointer;
+      white-space: nowrap; }
     .sca-copy { margin: 0 0 0 8px !important; padding: 2px 8px; border: 1px solid #3b4151;
       border-radius: 3px; background: #fff; color: #3b4151; font-size: 11px;
       font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -621,6 +624,105 @@ function watchOperations() {
   addCopyButtons();
 }
 
+// ---- Remember auth --------------------------------------------------------
+// Opt-in checkbox next to the Authorize button. The authorized state (whatever
+// the scheme: bearer, apiKey, basic, oauth) is read/applied through the page's
+// `window.ui` via auth-bridge.js (MAIN world) and kept in localStorage in
+// plain text, so it is off by default.
+
+const AUTH_ENABLED_KEY = "swaggerCollapseAll:rememberAuth";
+const AUTH_DATA_KEY = "swaggerCollapseAll:auth";
+const BRIDGE_TIMEOUT_MS = 5000;
+
+let rememberAuth = false;
+
+function bridgeRequest(type, extra = {}) {
+  return new Promise((resolve) => {
+    const id = `${Date.now()}-${Math.random()}`;
+    const done = (value) => {
+      window.removeEventListener("message", onMessage);
+      clearTimeout(timer);
+      resolve(value);
+    };
+    const onMessage = (e) => {
+      const d = e.data;
+      if (e.source === window && d?.source === "sca-main" && d.id === id) {
+        done(d);
+      }
+    };
+    const timer = setTimeout(() => done(null), BRIDGE_TIMEOUT_MS);
+    window.addEventListener("message", onMessage);
+    window.postMessage({ source: "sca", type, id, ...extra }, location.origin);
+  });
+}
+
+function storeAuth(json) {
+  try {
+    if (!json || json === "{}") {
+      localStorage.removeItem(AUTH_DATA_KEY);
+    } else {
+      localStorage.setItem(AUTH_DATA_KEY, json);
+    }
+  } catch {
+    // Best-effort.
+  }
+}
+
+async function restoreAuth() {
+  try {
+    const json = localStorage.getItem(AUTH_DATA_KEY);
+    if (json) {
+      await bridgeRequest("setAuth", { authorized: json });
+    }
+  } catch {
+    // Best-effort.
+  }
+}
+
+function createRememberCheckbox() {
+  const label = document.createElement("label");
+  label.className = "sca-remember";
+  label.title =
+    "Keep the authorization in this site's localStorage (plain text) " +
+    "and re-apply it after a reload";
+
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.checked = rememberAuth;
+  label.append(box, " Remember auth");
+
+  box.addEventListener("change", async () => {
+    rememberAuth = box.checked;
+    try {
+      if (rememberAuth) {
+        localStorage.setItem(AUTH_ENABLED_KEY, "1");
+        const res = await bridgeRequest("getAuth");
+        storeAuth(res?.authorized);
+      } else {
+        localStorage.removeItem(AUTH_ENABLED_KEY);
+        localStorage.removeItem(AUTH_DATA_KEY);
+      }
+    } catch {
+      // Best-effort.
+    }
+  });
+  return label;
+}
+
+function watchAuth() {
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (
+      rememberAuth &&
+      e.source === window &&
+      d?.source === "sca-main" &&
+      d.type === "authChanged"
+    ) {
+      storeAuth(d.authorized);
+    }
+  });
+}
+
 async function init() {
   if (document.getElementById(BUTTON_ID) !== null) {
     return;
@@ -630,8 +732,19 @@ async function init() {
     return;
   }
 
+  try {
+    rememberAuth = localStorage.getItem(AUTH_ENABLED_KEY) === "1";
+  } catch {
+    rememberAuth = false;
+  }
+
   const btn = createButton();
   mountButton(btn);
+  btn.after(createRememberCheckbox());
+  watchAuth();
+  if (rememberAuth) {
+    restoreAuth(); // not awaited: independent of the group state restore
+  }
 
   await restoreState();
   setLabel(btn, getToggles().some(isExpanded));
