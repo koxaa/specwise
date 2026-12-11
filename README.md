@@ -51,3 +51,7 @@ No tooling needed. After editing, press reload on the extension card in `chrome:
 ## Status
 
 Personal project in active development. Built with Swagger UI 5 / OpenAPI 3 in mind.
+
+## License
+
+[MIT](LICENSE)
