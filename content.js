@@ -98,6 +98,134 @@ function mountButton(btn) {
   return true;
 }
 
+// ---- State persistence ----------------------------------------------------
+// Saved per origin (localStorage is origin-scoped) as:
+//   { tags: { [tagName]: bool }, ops: [opblockId], models: bool }
+// ".expand-operation" buttons are the tag-group headers; individual operations
+// are ".opblock" elements toggled via ".opblock-summary-control".
+
+const STATE_KEY = "swaggerCollapseAll:state";
+const SAVE_DEBOUNCE_MS = 200;
+const RENDER_WAIT_MS = 400;
+
+let restoring = false;
+let saveTimer = null;
+
+function readState() {
+  try {
+    return JSON.parse(localStorage.getItem(STATE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+function snapshotState() {
+  const tags = {};
+  for (const h of document.querySelectorAll("h3.opblock-tag[data-tag]")) {
+    const btn = h.querySelector(".expand-operation");
+    if (btn !== null) {
+      tags[h.dataset.tag] = isExpanded(btn);
+    }
+  }
+
+  const ops = [];
+  for (const c of document.querySelectorAll(
+    ".opblock .opblock-summary-control"
+  )) {
+    const block = c.closest(".opblock");
+    if (isExpanded(c) && block !== null && block.id) {
+      ops.push(block.id);
+    }
+  }
+
+  const modelsButton = document.querySelector(".models-control");
+  return {
+    tags,
+    ops,
+    models: modelsButton === null ? null : isExpanded(modelsButton),
+  };
+}
+
+function saveState() {
+  if (restoring) {
+    return;
+  }
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(snapshotState()));
+  } catch {
+    // Storage full or unavailable: persistence is best-effort.
+  }
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveState();
+    // Keep the label in sync with manual clicks on individual groups.
+    const btn = document.getElementById(BUTTON_ID);
+    if (btn !== null) {
+      setLabel(btn, getToggles().some(isExpanded));
+    }
+  }, SAVE_DEBOUNCE_MS);
+}
+
+async function restoreState() {
+  const state = readState();
+  if (state === null || typeof state !== "object") {
+    return;
+  }
+
+  restoring = true;
+  try {
+    for (const h of document.querySelectorAll("h3.opblock-tag[data-tag]")) {
+      const btn = h.querySelector(".expand-operation");
+      const want = state.tags?.[h.dataset.tag];
+      if (btn !== null && typeof want === "boolean" && isExpanded(btn) !== want) {
+        btn.click();
+      }
+    }
+
+    const modelsButton = document.querySelector(".models-control");
+    if (
+      modelsButton !== null &&
+      typeof state.models === "boolean" &&
+      isExpanded(modelsButton) !== state.models
+    ) {
+      modelsButton.click();
+    }
+
+    // Operations only exist in the DOM once their tag is open and rendered.
+    await sleep(RENDER_WAIT_MS);
+    for (const id of state.ops ?? []) {
+      const c = document.getElementById(id)?.querySelector(
+        ".opblock-summary-control"
+      );
+      if (c && !isExpanded(c)) {
+        c.click();
+      }
+    }
+    await sleep(RENDER_WAIT_MS);
+  } finally {
+    restoring = false;
+  }
+}
+
+function watchClicks() {
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (
+        e.target.closest(
+          ".expand-operation, .models-control, .opblock-summary-control"
+        )
+      ) {
+        scheduleSave();
+      }
+    },
+    true
+  );
+}
+
 async function init() {
   if (document.getElementById(BUTTON_ID) !== null) {
     return;
@@ -107,7 +235,12 @@ async function init() {
     return;
   }
 
-  mountButton(createButton());
+  const btn = createButton();
+  mountButton(btn);
+
+  await restoreState();
+  setLabel(btn, getToggles().some(isExpanded));
+  watchClicks();
 }
 
 // The content script runs at document_idle, so "load" may already have fired.

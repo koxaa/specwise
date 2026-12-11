@@ -25,6 +25,7 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 - URL match only covers `/swagger/index.html` (no custom paths, no `/swagger-ui/`, no `file://`).
 - Manifest lacks `icons`.
 - Not tested in a real loaded extension yet, only by injecting the code into the page via JS.
+- State persistence (P1) done: tag groups, open operations and Models are saved to localStorage under `swaggerCollapseAll:state`. Roadmap: search/filter, copy URL/curl, remember auth token, deprecated highlight, options page with custom URLs, dark theme.
 
 ## Development
 
