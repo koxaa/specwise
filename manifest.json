@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "SwaggerCollapseAll",
+  "version": "1.0.0",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*:*/swagger/index.html",
+        "http://*:*/swagger/index.html"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ]
+}
