@@ -61,5 +61,3 @@ chrome.storage.onChanged.addListener((changes, area) => {
     safeSync();
   }
 });
-
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());

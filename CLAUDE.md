@@ -6,8 +6,9 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 
 - `manifest.json` — MV3 manifest. No background worker, popup, permissions or icons. Two content scripts on `http(s)://*:*/swagger/index.html`.
 - `content.js` — main logic (isolated world). No build step, no dependencies, no tests.
-- `background.js` — service worker: registers content.js + auth-bridge.js via `chrome.scripting.registerContentScripts` on the user's custom addresses (`customUrls` in `chrome.storage.sync`), only for origins with granted host permission. Toolbar icon click opens the options page.
-- `options.html` / `options.js` — settings page (list of custom addresses; requests/removes optional host permissions per origin).
+- `background.js` — service worker: registers content.js + auth-bridge.js via `chrome.scripting.registerContentScripts` on the user's custom addresses (`customUrls` in `chrome.storage.sync`), only for origins with granted host permission. 
+- `popup.html` — toolbar-icon popup (`action.default_popup`): same UI/logic as the options page (loads `options.js`) plus "Add this tab's address" (uses `activeTab`). Addresses are saved *before* the permission prompt because Chrome may close the popup while it is shown; entries without access show a Grant button.
+- `options.html` / `options.js` — settings page (also reachable via right-click → Options) (list of custom addresses; requests/removes optional host permissions per origin).
 - `patterns.js` — `toPattern` / `toOrigin`, shared by options page and service worker, unit-testable in node.
 - `json-repair.js` — pure tolerant JSON parser/pretty-printer (`repairJson`), loaded before content.js (manifest + `background.js` registration both list it). Unit-testable in node via `module.exports`.
 - `auth-bridge.js` — runs in the page's MAIN world (needs Chrome 111+) to reach `window.ui`; talks to content.js via `window.postMessage` (`sca` / `sca-main`).
