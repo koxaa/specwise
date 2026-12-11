@@ -6,7 +6,7 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 
 ## Structure
 
-- `manifest.json` — MV3 manifest. No background worker, popup, permissions or icons. Two content scripts on `http(s)://*:*/swagger/index.html`.
+- `manifest.json` — MV3 manifest (permissions: `storage`, `scripting`, `activeTab`; optional host permissions requested per custom address). Two content scripts on `http(s)://*:*/swagger/index.html`.
 - `content.js` — main logic (isolated world). No build step, no dependencies, no tests.
 - `background.js` — service worker: registers content.js + auth-bridge.js via `chrome.scripting.registerContentScripts` on the user's custom addresses (`customUrls` in `chrome.storage.sync`), only for origins with granted host permission. 
 - `popup.html` — toolbar-icon popup (`action.default_popup`): same UI/logic as the options page (loads `options.js`) plus "Add this tab's address" (uses `activeTab`). Addresses are saved *before* the permission prompt because Chrome may close the popup while it is shown; entries without access show a Grant button.
@@ -31,7 +31,6 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 ## Known issues / TODO
 
 - URL match only covers `/swagger/index.html` (no custom paths, no `/swagger-ui/`, no `file://`).
-- Manifest lacks `icons`.
 - Not tested in a real loaded extension yet, only by injecting the code into the page via JS.
 - State persistence (P1) done: tag groups, open operations and Models are saved to localStorage under `swaggerCollapseAll:state`. Roadmap: search/filter, copy URL/curl, remember auth token, deprecated highlight, options page with custom URLs, dark theme.
 - Search/filter (P2) done: input + method chips (GET/POST/PUT/PATCH/DELETE) above the operations. An active filter force-opens all groups (stashing their state, restored on clear) and hides non-matching ops with `data-sca-hidden`. Runs are queued via `filterQueue`. State saving is suppressed while a filter is active.
@@ -42,6 +41,10 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 - "Remember auth" checkbox sits under Authorize via a CSS grid (`.sca-auth-grid` on `.auth-wrapper`).
 - Dark theme (P7) done: "Dark theme" toggle at the right of the filter bar, saved as `swaggerCollapseAll:theme`, applied at the very start of `init` (no white flash). Implemented as `filter: invert(1) hue-rotate(180deg)` on `<html>` with a second identical filter on elements that must keep their look (`img`, `.topbar`, method badges, `.highlight-code`, `.microlight` outside `.highlight-code`). Gotcha: re-inverting a nested element inside an already re-inverted one flips it back, hence the `:not(.highlight-code .microlight)`. Fixed-position modals still work.
 - JSON helper (P8) done: "Format JSON" + "Undo" toolbar inserted before each editable `textarea.body-param__text` (after "Try it out"; hidden when the content type isn't JSON), Ctrl+Shift+F in the textarea. Repairs comments, trailing/missing commas, single/smart quotes, unquoted keys, True/None, loose numbers; keeps key order and big-number digits. On failure shows message + line/column, selects the spot, leaves the text untouched. Value is written via native setter + `input` event (React-controlled); verified Swagger's redux state receives it. Test: node script against `json-repair.js` (26 cases passed).
+
+## Visual identity
+
+Name: **Specwise**. Direction A, indigo: primary `#4F46E5`, soft `#C7D2FE`, deep `#1E1B4B`, hover `#4338CA`. Icon: indigo rounded square with white `{ }` braces and a lilac dot (`icons/icon.svg` is the source; `icon-16/32/48/128.png` were rasterized from it in a browser canvas). HTTP-method chips keep Swagger's own method colors on purpose, and deprecated rows keep amber; indigo is used for the extension's own controls (filter, copy buttons, theme toggle, Collapse button, JSON bar, popup/options). Don't introduce green (reads as Swagger) or more accent colors.
 
 ## Development
 

@@ -308,10 +308,10 @@ function injectStyles() {
     .${JSON_BAR_CLASS} { display: flex; align-items: center; gap: 8px;
       margin: 0 0 6px; font-family: sans-serif; }
     .${JSON_BAR_CLASS}[hidden] { display: none; }
-    .${JSON_BAR_CLASS} button { padding: 3px 10px; border: 2px solid #3b4151;
+    .${JSON_BAR_CLASS} button { padding: 3px 10px; border: 2px solid #4F46E5;
       border-radius: 4px; background: transparent; color: inherit;
       font-size: 12px; font-weight: 700; cursor: pointer; }
-    .${JSON_BAR_CLASS} button:hover:not(:disabled) { background: #3b4151;
+    .${JSON_BAR_CLASS} button:hover:not(:disabled) { background: #4F46E5;
       color: #fff; }
     .${JSON_BAR_CLASS} button:disabled { opacity: 0.4; cursor: default; }
     .sca-json-note { font-size: 12px; }
@@ -319,10 +319,10 @@ function injectStyles() {
     .sca-json-note[data-kind=error] { color: #d33; }
     textarea.sca-json-invalid { outline: 2px solid #d33; }
     #${FILTER_ID} .sca-theme { height: 34px; box-sizing: border-box;
-      margin-left: auto; padding: 0 12px; border: 2px solid #8a8f98;
-      border-radius: 4px; background: transparent; color: inherit;
+      margin-left: auto; padding: 0 12px; border: 2px solid #4F46E5;
+      border-radius: 4px; background: transparent; color: #4F46E5;
       font-weight: 700; font-size: 12px; cursor: pointer; }
-    #${FILTER_ID} .sca-theme:hover { background: rgba(128,128,128,0.2); }
+    #${FILTER_ID} .sca-theme:hover { background: rgba(79,70,229,0.12); }
     [data-sca-hidden] { display: none !important; }
     #${FILTER_ID} { display: flex; flex-wrap: wrap; align-items: center;
       gap: 8px; margin: 12px auto; padding: 0 20px; max-width: 1460px;
@@ -330,13 +330,13 @@ function injectStyles() {
     #${FILTER_ID} .sca-input-wrap { position: relative; flex: 1 1 260px;
       min-width: 200px; display: flex; }
     #${FILTER_ID} input[type=search] { width: 100%; box-sizing: border-box;
-      height: 34px; padding: 0 30px 0 10px; border: 2px solid #8a8f98;
+      height: 34px; padding: 0 30px 0 10px; border: 2px solid #4F46E5;
       border-radius: 4px; font-size: 14px; }
     #${FILTER_ID} input[type=search]::-webkit-search-cancel-button {
       display: none; }
     #${FILTER_ID} .sca-clear { position: absolute; right: 6px; top: 50%;
       transform: translateY(-50%); width: 20px; height: 20px; padding: 0;
-      border: 0; border-radius: 50%; background: transparent; color: #3b4151;
+      border: 0; border-radius: 50%; background: transparent; color: #4F46E5;
       font-size: 18px; line-height: 18px; cursor: pointer; }
     #${FILTER_ID} .sca-clear:hover { background: rgba(0,0,0,0.12); }
     #${FILTER_ID} .sca-clear[hidden] { display: none; }
@@ -361,7 +361,7 @@ function injectStyles() {
         rgba(217,119,6,0.07) 10px, rgba(217,119,6,0.14) 10px,
         rgba(217,119,6,0.14) 20px) !important; }
     .opblock.opblock-deprecated .opblock-summary-method {
-      filter: grayscale(0.3); }
+      background: #8b8fa3 !important; }
     .opblock.opblock-deprecated .opblock-summary-path-description-wrapper::after {
       content: "DEPRECATED"; margin-left: 10px; padding: 1px 6px;
       border-radius: 3px; background: #d97706; color: #fff; font-size: 10px;
@@ -371,12 +371,16 @@ function injectStyles() {
       align-items: center; column-gap: 0; row-gap: 6px; }
     .sca-auth-grid > .sca-remember { grid-column: 1; grid-row: 2;
       justify-self: center; margin: 0; }
+    .sca-remember input { accent-color: #4F46E5; }
+    #collapseButtonId { border-color: #4F46E5 !important; color: #4F46E5 !important; }
+    #collapseButtonId:hover { background: #4F46E5 !important; color: #fff !important; }
+    #${FILTER_ID} input[type=search]:focus { outline: 2px solid #C7D2FE; outline-offset: 0; }
     .sca-remember { display: inline-flex; align-items: center; gap: 4px;
       font-size: 12px; cursor: pointer; white-space: nowrap; }
-    .sca-copy { margin: 0 0 0 8px !important; padding: 2px 8px; border: 1px solid #3b4151;
-      border-radius: 3px; background: #fff; color: #3b4151; font-size: 11px;
+    .sca-copy { margin: 0 0 0 8px !important; padding: 2px 8px; border: 1px solid #4F46E5;
+      border-radius: 3px; background: #fff; color: #4F46E5; font-size: 11px;
       font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .sca-copy:hover { background: #3b4151; color: #fff; }
+    .sca-copy:hover { background: #4F46E5; color: #fff; }
     #${FILTER_ID} .sca-count { font-size: 13px; opacity: 0.7; }
   `;
   document.head.appendChild(style);

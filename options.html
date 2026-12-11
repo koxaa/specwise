@@ -29,10 +29,22 @@
       li .state { font-size: 12px; opacity: 0.7; }
       li button { padding: 4px 10px; font-size: 13px; }
       .empty { opacity: 0.6; font-size: 14px; }
+
+      :root { --accent: #4F46E5; --accent-soft: #C7D2FE; }
+      h1 { display: flex; align-items: center; gap: 8px; }
+      h1 img { border-radius: 5px; }
+      input[type=text]:focus { outline: 2px solid var(--accent-soft);
+        border-color: var(--accent); }
+      button[type=submit] { background: var(--accent); border-color: var(--accent);
+        color: #fff; font-weight: 600; }
+      button[type=submit]:hover { background: #4338CA; }
+      #addCurrent { border-color: var(--accent); color: var(--accent); }
+      #addCurrent:hover { background: rgba(79, 70, 229, 0.12); }
+      li .state { color: var(--accent); opacity: 1; }
     </style>
   </head>
   <body>
-    <h1>Specwise</h1>
+    <h1><img src="icons/icon-48.png" width="24" height="24" alt="" />Specwise</h1>
     <p class="hint">
       Addresses where the extension should run in addition to the built-in
       <code>/swagger/index.html</code>. Chrome asks for access to each site when
