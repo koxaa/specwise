@@ -1,6 +1,10 @@
 // Registers the content scripts on the user's custom addresses (saved by the
 // options page). The built-in match in manifest.json keeps working on its own.
-importScripts("patterns.js");
+// Chrome runs this as a service worker and loads patterns.js here; the Firefox
+// build is an event page whose manifest lists patterns.js before this file.
+if (typeof importScripts === "function") {
+  importScripts("patterns.js");
+}
 
 const STORAGE_KEY = "customUrls";
 const SCRIPT_IDS = ["sca-content", "sca-bridge"];

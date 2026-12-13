@@ -48,6 +48,10 @@ More detail and design notes are in [CLAUDE.md](CLAUDE.md).
 
 No tooling needed. After editing, press reload on the extension card in `chrome://extensions` and refresh the Swagger page. `json-repair.js` and `patterns.js` export their functions through `module.exports`, so they can be tested with plain `node`.
 
+## Building store packages
+
+`node scripts/build.js` writes ready-to-upload Chrome and Firefox packages to `dist/` (no dependencies). Store texts are in [docs/store-listing.md](docs/store-listing.md); privacy policy: [PRIVACY.md](PRIVACY.md).
+
 ## Status
 
 Personal project in active development. Built with Swagger UI 5 / OpenAPI 3 in mind.

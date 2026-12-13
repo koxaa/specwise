@@ -29,7 +29,9 @@ const isExpanded = (elem) => elem.getAttribute("aria-expanded") === "true";
 
 // The label names the action the next click performs.
 function setLabel(btn, willCollapse) {
-  btn.innerHTML = willCollapse ? "<span>Collapse</span>" : "<span>Expand</span>";
+  const label = document.createElement("span");
+  label.textContent = willCollapse ? "Collapse" : "Expand";
+  btn.replaceChildren(label);
   btn.title = willCollapse ? "Collapse all" : "Expand all";
 }
 

@@ -50,10 +50,12 @@ Name: **Specwise**. Direction A, indigo: primary `#4F46E5`, soft `#C7D2FE`, deep
 
 Order: 1) prepare files, 2) first publication by hand, 3) automate updates.
 
-1. **Prepare**
-   - Firefox build needs its own manifest: `background.scripts` instead of `service_worker` (and drop `importScripts` in `background.js` by listing `patterns.js` first), `browser_specific_settings.gecko.id` (required for `storage.sync`) plus `data_collection_permissions` (we collect nothing), minimum Firefox 128 (`world: "MAIN"`). Check that the `https://*:*/swagger/index.html` match pattern is accepted by Firefox. `web-ext lint` already flagged: missing gecko id, missing data-consent key, `innerHTML` assignments in `content.js` (static strings; replace with `textContent` to keep AMO review quiet). Its top part (errors) was cut off, re-run with `--output json` to see everything.
-   - Chrome Web Store: developer account (one-time $5), 1280x800 screenshots, description, privacy policy URL (add `PRIVACY.md` to the repo), justification for `storage`, `scripting`, `activeTab`, optional host access, and a note that it is not affiliated with SmartBear/Swagger.
-   - A build script producing two zips (Chrome, Firefox) from the same sources.
+1. **Prepare** (done in the repo, see below; screenshots and accounts are still the author's job)
+   - `scripts/build.js` (`node scripts/build.js`, no dependencies) writes `dist/chrome`, `dist/firefox` and `dist/specwise-{chrome,firefox}-<version>.zip`. `manifest.json` is the Chrome manifest and the source of truth; the Firefox one is derived: `background.scripts` (event page, `patterns.js` first) instead of `service_worker`, `*:*` removed from match patterns, `browser_specific_settings.gecko` (id `specwise@koxaa.github.io`, min Firefox 128, `data_collection_permissions: none`). `background.js` guards `importScripts` so one file serves both.
+   - Chrome limits: manifest `description` must be at most 132 characters (currently 125, same text as the short description in `docs/store-listing.md`).
+   - Texts for the stores live in `docs/store-listing.md`; the privacy policy is `PRIVACY.md` (URL: https://github.com/koxaa/specwise/blob/main/PRIVACY.md).
+   - Not yet verified: that Firefox accepts the derived manifest and runs the extension (load `dist/firefox` via `about:debugging`, or `npx web-ext lint --source-dir dist/firefox`), and that custom-address patterns with a port (`http://host:5001/...`) are valid for Firefox's `registerContentScripts`. `web-ext lint` earlier flagged the now-fixed `innerHTML` use and the missing gecko id / data-consent key.
+   - Still needed from the author: 1280x800 screenshots, developer accounts (Chrome $5 once, AMO free).
 2. **First publication** is manual in both stores (listing, screenshots, privacy). Firefox is free; AMO needs the source if the code is minified (ours is not).
 3. **Automate** with GitHub Actions on a version tag (`vX.Y.Z`): set the manifest version from the tag, build both zips, attach them to a GitHub Release, upload to the Chrome Web Store API (Google Cloud project, OAuth client, refresh token) and to the AMO API (JWT issuer and secret). Secrets live in GitHub Secrets only; the repo is public, so restrict the workflow to tags pushed by the owner (forks and PRs get no secrets). Store review still happens after upload and can take days.
 
@@ -68,6 +70,10 @@ Order: 1) prepare files, 2) first publication by hand, 3) automate updates.
 ## Development
 
 No tooling. To run: open `chrome://extensions`, enable Developer mode, "Load unpacked", select this folder. After edits press reload on the extension card and refresh the Swagger page. Test against any Swagger UI served at `/swagger/index.html` (e.g. an ASP.NET Core Swashbuckle app on localhost).
+
+## Release packaging
+
+Run `node scripts/build.js` after bumping `version` in `manifest.json`; upload the two zips from `dist/` (git-ignored). Load `dist/chrome` or `dist/firefox` unpacked to test each build.
 
 ## Conventions
 

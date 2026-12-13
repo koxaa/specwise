@@ -2,7 +2,9 @@
   "manifest_version": 3,
   "name": "Specwise",
   "version": "1.7.0",
-  "description": "Makes Swagger UI / OpenAPI docs easier to work with: collapse all, search and filter, copy curl, remember auth, dark theme, JSON fixer.",
+  "description": "Collapse all, search and filter endpoints, copy curl, remember auth, dark theme and JSON fixer for Swagger UI / OpenAPI docs.",
+  "homepage_url": "https://github.com/koxaa/specwise",
+  "minimum_chrome_version": "111",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
