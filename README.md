@@ -16,6 +16,15 @@ Plain JavaScript, no build step, no dependencies.
 - **JSON helper.** "Format JSON" and "Undo" above request bodies. Fixes trailing commas, comments, single or smart quotes, unquoted keys, `True` / `None`, and reports line and column when it can't.
 - **Custom addresses.** Works on `/swagger/index.html` by default; add other Swagger URLs from the toolbar popup. Chrome asks for access to each site separately.
 
+## Screenshots
+
+![Overview with the Specwise toolbar](docs/screenshots/01-overview.png)
+
+| | |
+| --- | --- |
+| ![Search and deprecated highlight](docs/screenshots/02-search-and-deprecated.png) | ![Copy URL and curl](docs/screenshots/03-copy-url-curl.png) |
+| ![Format JSON](docs/screenshots/04-format-json.png) | ![Dark theme](docs/screenshots/05-dark-theme.png) |
+
 ## Install (from source)
 
 1. Clone or download this repository.

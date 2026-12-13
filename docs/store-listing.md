@@ -58,6 +58,6 @@ Make Swagger UI / OpenAPI documentation pages easier to navigate and use: collap
 
 ## Still needed from the author (not in this repo)
 
-- Screenshots, 1280x800 (Chrome allows up to 5): main view with filter bar, copy buttons, dark theme, JSON helper, popup.
+- Screenshots are ready in `docs/screenshots/` (1280x800, 24-bit PNG, fictional "Bookstore API"): upload all five to Chrome (up to 5) and to AMO. They were generated with headless Chrome against a demo page that loads the extension files; re-take them after UI changes.
 - Optional small promo tile 440x280 (Chrome).
 - Developer accounts: Chrome Web Store (one-time $5), AMO (free).
