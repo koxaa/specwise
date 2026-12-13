@@ -46,6 +46,17 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 
 Name: **Specwise**. Direction A, indigo: primary `#4F46E5`, soft `#C7D2FE`, deep `#1E1B4B`, hover `#4338CA`. Icon: indigo rounded square with white `{ }` braces and a lilac dot (`icons/icon.svg` is the source; `icon-16/32/48/128.png` were rasterized from it in a browser canvas). HTTP-method chips keep Swagger's own method colors on purpose, and deprecated rows keep amber; indigo is used for the extension's own controls (filter, copy buttons, theme toggle, Collapse button, JSON bar, popup/options). Don't introduce green (reads as Swagger) or more accent colors.
 
+## Publishing plan (Chrome Web Store + Firefox Add-ons)
+
+Order: 1) prepare files, 2) first publication by hand, 3) automate updates.
+
+1. **Prepare**
+   - Firefox build needs its own manifest: `background.scripts` instead of `service_worker` (and drop `importScripts` in `background.js` by listing `patterns.js` first), `browser_specific_settings.gecko.id` (required for `storage.sync`) plus `data_collection_permissions` (we collect nothing), minimum Firefox 128 (`world: "MAIN"`). Check that the `https://*:*/swagger/index.html` match pattern is accepted by Firefox. `web-ext lint` already flagged: missing gecko id, missing data-consent key, `innerHTML` assignments in `content.js` (static strings; replace with `textContent` to keep AMO review quiet). Its top part (errors) was cut off, re-run with `--output json` to see everything.
+   - Chrome Web Store: developer account (one-time $5), 1280x800 screenshots, description, privacy policy URL (add `PRIVACY.md` to the repo), justification for `storage`, `scripting`, `activeTab`, optional host access, and a note that it is not affiliated with SmartBear/Swagger.
+   - A build script producing two zips (Chrome, Firefox) from the same sources.
+2. **First publication** is manual in both stores (listing, screenshots, privacy). Firefox is free; AMO needs the source if the code is minified (ours is not).
+3. **Automate** with GitHub Actions on a version tag (`vX.Y.Z`): set the manifest version from the tag, build both zips, attach them to a GitHub Release, upload to the Chrome Web Store API (Google Cloud project, OAuth client, refresh token) and to the AMO API (JWT issuer and secret). Secrets live in GitHub Secrets only; the repo is public, so restrict the workflow to tags pushed by the owner (forks and PRs get no secrets). Store review still happens after upload and can take days.
+
 ## Roadmap / ideas (not started)
 
 - **Remember filters and endpoint inputs (opt-in checkbox).** One checkbox (off by default, like "Remember auth") that persists:
