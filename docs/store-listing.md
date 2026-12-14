@@ -59,5 +59,5 @@ Make Swagger UI / OpenAPI documentation pages easier to navigate and use: collap
 ## Still needed from the author (not in this repo)
 
 - Screenshots are ready in `docs/screenshots/` (1280x800, 24-bit PNG, fictional "Bookstore API"): upload all five to Chrome (up to 5) and to AMO. They were generated with headless Chrome against a demo page that loads the extension files; re-take them after UI changes.
-- Optional small promo tile 440x280 (Chrome).
+- Small promo tile 440x280 is REQUIRED by the Chrome dashboard (the large 1400x560 marquee is optional): `docs/store/promo-small-440x280.png` (24-bit PNG, no alpha). Source: `docs/store/promo-small.source.html`, rendered with headless Chrome at `--window-size=440,280`.
 - Developer accounts: Chrome Web Store (one-time $5), AMO (free).
