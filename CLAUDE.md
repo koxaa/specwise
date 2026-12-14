@@ -46,6 +46,12 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 
 Name: **Specwise**. Direction A, indigo: primary `#4F46E5`, soft `#C7D2FE`, deep `#1E1B4B`, hover `#4338CA`. Icon: indigo rounded square with white `{ }` braces and a lilac dot (`icons/icon.svg` is the source; `icon-16/32/48/128.png` were rasterized from it in a browser canvas). HTTP-method chips keep Swagger's own method colors on purpose, and deprecated rows keep amber; indigo is used for the extension's own controls (filter, copy buttons, theme toggle, Collapse button, JSON bar, popup/options). Don't introduce green (reads as Swagger) or more accent colors.
 
+## Publication status
+
+- **Chrome Web Store:** version 1.7.0 submitted for review on 2026-12-14. The dashboard warned about broad host permissions, so expect an in-depth review. Contact email (public, verified): the author's personal address. Publisher display name: "Krukhmalov Dev".
+- **Firefox Add-ons (AMO):** version 1.7.0 submitted on 2026-12-14 with the source archive (`git archive`, see `docs/amo-submission.md`). Add-on id `specwise-ext@koxaa.github.io`; never delete the add-on on AMO and never change this id.
+- Next release: bump `version` in `manifest.json`, `node scripts/build.js`, upload the chrome zip to the Chrome dashboard (Package -> Upload new package) and the firefox zip plus a fresh source archive to the existing AMO add-on (Upload a New Version). Re-take screenshots if the UI changed.
+
 ## Publishing plan (Chrome Web Store + Firefox Add-ons)
 
 Order: 1) prepare files, 2) first publication by hand, 3) automate updates.
