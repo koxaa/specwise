@@ -32,7 +32,7 @@ const FILES = [
   "LICENSE",
 ];
 
-const GECKO_ID = "specwise@koxaa.github.io";
+const GECKO_ID = "specwise-ext@koxaa.github.io";
 const GECKO_MIN_VERSION = "128.0"; // first Firefox with content script "world"
 
 const chromeManifest = JSON.parse(
