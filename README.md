@@ -59,7 +59,15 @@ No tooling needed. After editing, press reload on the extension card in `chrome:
 
 ## Building store packages
 
-`node scripts/build.js` writes ready-to-upload Chrome and Firefox packages to `dist/` (no dependencies). Store texts are in [docs/store-listing.md](docs/store-listing.md); privacy policy: [PRIVACY.md](PRIVACY.md).
+Requires Node.js 18 or newer (developed with Node 22). There is nothing to install.
+
+```
+node scripts/build.js
+```
+
+This copies the source files into `dist/chrome` and `dist/firefox` and writes `dist/specwise-chrome-<version>.zip` and `dist/specwise-firefox-<version>.zip`. The only processing is deriving the Firefox `manifest.json` from the Chrome one (event-page background instead of a service worker, no port in match patterns, `browser_specific_settings`). No code is minified, bundled or generated: every other file is copied byte for byte. The output is deterministic (fixed zip timestamps), so building from the same source gives an identical zip.
+
+Store texts are in [docs/store-listing.md](docs/store-listing.md); privacy policy: [PRIVACY.md](PRIVACY.md).
 
 ## Status
 
