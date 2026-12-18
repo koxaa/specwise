@@ -48,8 +48,8 @@ Name: **Specwise**. Direction A, indigo: primary `#4F46E5`, soft `#C7D2FE`, deep
 
 ## Publication status
 
-- **Chrome Web Store:** version 1.7.0 submitted for review on 2026-12-14. The dashboard warned about broad host permissions, so expect an in-depth review. Contact email (public, verified): the author's personal address. Publisher display name: "Krukhmalov Dev".
-- **Firefox Add-ons (AMO):** version 1.7.0 submitted on 2026-12-14 with the source archive (`git archive`, see `docs/amo-submission.md`). Add-on id `specwise-ext@koxaa.github.io`; never delete the add-on on AMO and never change this id.
+- **Chrome Web Store:** version 1.7.0 submitted 2026-12-14 and **published** (listed by 2026-12-18): https://chromewebstore.google.com/detail/bjkgkabloaggbbadglfdmkikcgagaoip. The dashboard had warned about broad host permissions (in-depth review). Contact email (public, verified): the author's personal address. Publisher display name: "Krukhmalov Dev".
+- **Firefox Add-ons (AMO):** version 1.7.0 submitted 2026-12-14 and **published**: https://addons.mozilla.org/en-US/firefox/addon/specwise/ (submitted with the source archive (`git archive`, see `docs/amo-submission.md`). Add-on id `specwise-ext@koxaa.github.io`; never delete the add-on on AMO and never change this id.
 - Next release: bump `version` in `manifest.json`, `node scripts/build.js`, upload the chrome zip to the Chrome dashboard (Package -> Upload new package) and the firefox zip plus a fresh source archive to the existing AMO add-on (Upload a New Version). Re-take screenshots if the UI changed.
 
 ## Publishing plan (Chrome Web Store + Firefox Add-ons)

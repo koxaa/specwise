@@ -1,8 +1,10 @@
 # Specwise
 
-A Chrome extension (Manifest V3) that makes Swagger UI / OpenAPI documentation easier to work with, especially for large APIs with hundreds of endpoints.
+A browser extension (Manifest V3) for Chrome and Firefox that makes Swagger UI / OpenAPI documentation easier to work with, especially for large APIs with hundreds of endpoints.
 
-Plain JavaScript, no build step, no dependencies.
+**Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/bjkgkabloaggbbadglfdmkikcgagaoip) | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/specwise/)
+
+Plain JavaScript, no bundler, no dependencies.
 
 ## Features
 
@@ -14,7 +16,7 @@ Plain JavaScript, no build step, no dependencies.
 - **Deprecated endpoints** are clearly highlighted.
 - **Dark theme** toggle for Swagger UI, which has none of its own.
 - **JSON helper.** "Format JSON" and "Undo" above request bodies. Fixes trailing commas, comments, single or smart quotes, unquoted keys, `True` / `None`, and reports line and column when it can't.
-- **Custom addresses.** Works on `/swagger/index.html` by default; add other Swagger URLs from the toolbar popup. Chrome asks for access to each site separately.
+- **Custom addresses.** Works on `/swagger/index.html` by default; add other Swagger URLs from the toolbar popup. The browser asks for access to each site separately.
 
 ## Screenshots
 
@@ -25,7 +27,12 @@ Plain JavaScript, no build step, no dependencies.
 | ![Search and deprecated highlight](docs/screenshots/02-search-and-deprecated.png) | ![Copy URL and curl](docs/screenshots/03-copy-url-curl.png) |
 | ![Format JSON](docs/screenshots/04-format-json.png) | ![Dark theme](docs/screenshots/05-dark-theme.png) |
 
-## Install (from source)
+## Install
+
+- Chrome / Chromium browsers: [Chrome Web Store](https://chromewebstore.google.com/detail/bjkgkabloaggbbadglfdmkikcgagaoip)
+- Firefox (128 or newer): [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/specwise/)
+
+### From source (Chrome)
 
 1. Clone or download this repository.
 2. Open `chrome://extensions` and enable **Developer mode**.
