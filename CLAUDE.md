@@ -31,7 +31,7 @@ Chrome extension (Manifest V3) that adds a "Collapse / Expand" toggle button to 
 ## Known issues / TODO
 
 - URL match only covers `/swagger/index.html` (no custom paths, no `/swagger-ui/`, no `file://`).
-- Not tested in a real loaded extension yet, only by injecting the code into the page via JS.
+- Verified by the author (2026-12-18) on a real Swagger UI with the store-installed extension: everything works. Which browser(s) that covered was not recorded; before this the code had only been tested by injecting it into demo pages.
 - State persistence (P1) done: tag groups, open operations and Models are saved to localStorage under `swaggerCollapseAll:state`. Roadmap: search/filter, copy URL/curl, remember auth token, deprecated highlight, options page with custom URLs, dark theme.
 - Search/filter (P2) done: input + method chips (GET/POST/PUT/PATCH/DELETE) above the operations. An active filter force-opens all groups (stashing their state, restored on clear) and hides non-matching ops with `data-sca-hidden`. Runs are queued via `filterQueue`. State saving is suppressed while a filter is active.
 - Copy URL/curl (P3) done: "URL" and "curl" buttons in every `.opblock-summary`, injected by a MutationObserver (operations render lazily). Base URL comes from `.servers select` else `location.origin` (Swagger 2 `basePath` is not handled). Uses path/query/header values and request body typed or shown in the operation; `copy` falls back to execCommand on non-secure origins.
